@@ -1,0 +1,93 @@
+def caesar_cipher(text, shift):
+    result = []
+    for char in text:
+        if 'a' <= char <= 'z':
+            result.append(chr((ord(char) - ord('a') + shift) % 26 + ord('a')))
+        elif 'A' <= char <= 'Z':
+            result.append(chr((ord(char) - ord('A') + shift) % 26 + ord('A')))
+        else:
+            result.append(char)
+    return ''.join(result)
+
+
+def process_encryption():
+    text = input("Введите текст: ")
+    k = int(input("Введите k: "))
+    m = int(input("Введите m: "))
+    print(f"\nИсходный текст: {text}")
+
+    words = text.split()
+    print(f"1. Разбиение на слова: {words}")
+
+    words.reverse()
+    print(f"2. Реверс списка: {words}")
+
+    k = k % len(words)
+    words = words[-k:] + words[:-k]
+    print(f"3. Сдвиг на {k}: {words}")
+
+    swapped = []
+    for word in words:
+        if len(word) > 1:
+            swapped.append(word[-1] + word[1:-1] + word[0])
+        else:
+            swapped.append(word)
+    words = swapped
+    print(f"4. Обмен букв: {words}")
+
+    encrypted_words = [caesar_cipher(word, m) for word in words]
+    print(f"5. Шифр Цезаря: {encrypted_words}")
+
+    final_string = ' '.join(encrypted_words)
+    print(f"6. Финальная строка: {final_string}")
+
+    unique_chars = list(set(final_string + ' '))
+    mapping = {}
+    for i, char in enumerate(unique_chars):
+        mapping[char] = f"{100 + i:03d}"
+    print(f"7. Словарь символов: {mapping}")
+
+    numeric_result = ''.join(mapping[ch] for ch in final_string)
+    print(f"8. Числовое представление: {numeric_result}")
+
+    return numeric_result, mapping, k, m
+
+
+def process_decryption(numeric_text, mapping, k, m):
+    print("\n--- ДЕШИФРОВАНИЕ ---")
+
+    reverse_mapping = {v: k for k, v in mapping.items()}
+    decoded_chars = []
+    for i in range(0, len(numeric_text), 3):
+        code = numeric_text[i:i + 3]
+        decoded_chars.append(reverse_mapping[code])
+    encrypted_text = ''.join(decoded_chars)
+    print(f"1. Дешифровка чисел: {encrypted_text}")
+
+    words = encrypted_text.split()
+    print(f"2. Разбиение на слова: {words}")
+
+    decrypted_words = [caesar_cipher(word, -m) for word in words]
+    print(f"3. Обратный Цезарь: {decrypted_words}")
+
+    swapped = []
+    for word in decrypted_words:
+        if len(word) > 1:
+            swapped.append(word[-1] + word[1:-1] + word[0])
+        else:
+            swapped.append(word)
+    words = swapped
+    print(f"4. Обратный обмен букв: {words}")
+
+    k = k % len(words)
+    words = words[k:] + words[:k]
+    print(f"5. Обратный сдвиг: {words}")
+
+    words.reverse()
+    print(f"6. Обратный реверс: {words}")
+
+    return ' '.join(words)
+
+numeric, mapping, k, m = process_encryption()
+decrypted = process_decryption(numeric, mapping, k, m)
+print(f"\nИтоговый результат: {decrypted}")
